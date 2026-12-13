@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body {
+      width: 345px;
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #181a20;
+      color: #f3f4f6;
+      position: relative;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 1.05rem;
+      margin: 0;
+    }
+    .saved-badge {
+      font-size: 0.75rem;
+      color: #34d399;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .saved-badge.visible {
+      opacity: 1;
+    }
+    .status-banner {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.77rem;
+      padding: 7px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+    .status-banner.visible {
+      display: flex;
+    }
+    .strict-banner {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+    }
+    .schedule-banner {
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+    }
+    .row {
+      display: flex;
+      gap: 6px;
+    }
+    input[type="text"], input[type="number"], input[type="time"], textarea, select {
+      background: #252830;
+      border: 1px solid #374151;
+      color: #fff;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      font-family: inherit;
+    }
+    input[type="time"] {
+      padding: 5px 8px;
+      font-size: 0.83rem;
+      color-scheme: dark;
+    }
+    input[type="text"] {
+      flex: 1;
+    }
+    input[type="text"].invalid {
+      border-color: #ef4444;
+    }
+    input[type="number"] {
+      width: 62px;
+      text-align: center;
+    }
+    select {
+      padding: 6px 8px;
+      font-size: 0.82rem;
+    }
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+    .error-msg {
+      color: #f87171;
+      font-size: 0.78rem;
+      margin: 6px 0 10px;
+      min-height: 16px;
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    button:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+    button:disabled {
+      background: #374151;
+      color: #9ca3af;
+      cursor: not-allowed;
+    }
+    button.danger {
+      background: #dc2626;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+    }
+    button.secondary {
+      background: #374151;
+      width: 100%;
+      margin-top: 8px;
+    }
+    button.toggle-adv {
+      background: #252830;
+      border: 1px solid #374151;
+      color: #d1d5db;
+      width: 100%;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .setting-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      margin-bottom: 8px;
+      color: #d1d5db;
+      gap: 8px;
+    }
+    .divider {
+      border: none;
+      border-top: 1px solid #2e323d;
+      margin: 10px 0;
+    }
+    .advanced-panel {
+      margin-top: 10px;
+      padding: 12px;
+      background: #1f222a;
+      border: 1px solid #2e323d;
+      border-radius: 8px;
+      max-height: 310px;
+      overflow-y: auto;
+    }
+    .advanced-panel.hidden {
+      display: none;
+    }
+    .schedule-config {
+      margin-top: 6px;
+      transition: opacity 0.2s ease;
+    }
+    .schedule-config.disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .days-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .day-btn {
+      flex: 1;
+      padding: 6px 0;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border-radius: 6px;
+      background: #252830;
+      border: 1px solid #374151;
+      color: #9ca3af;
+      cursor: pointer;
+    }
+    .day-btn.active {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+    .time-range {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: #d1d5db;
+    }
+    .time-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .field-block {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.83rem;
+      color: #d1d5db;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: #60a5fa;
+      padding: 0;
+      font-size: 0.75rem;
+      font-weight: normal;
+      text-decoration: underline;
+    }
+    .field-block input[type="text"],
+    .field-block textarea {
+      width: 100%;
+      box-sizing: border-box;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 58px;
+      line-height: 1.4;
+    }
+    .hint {
+      font-size: 0.73rem;
+      color: #9ca3af;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0;
+      max-height: 130px;
+      overflow-y: auto;
+    }
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #252830;
+      padding: 6px 10px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+    }
+
+    /* Modal de Fricção (Modo Estrito) */
+    .friction-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 14, 19, 0.94);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+    .friction-card {
+      width: 100%;
+      background: #1f222a;
+      border: 1px solid #374151;
+      border-radius: 12px;
+      padding: 16px;
+      box-sizing: border-box;
+      text-align: center;
+    }
+    .friction-card h2 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: #fcd34d;
+    }
+    .friction-action {
+      margin: 0 0 14px;
+      font-size: 0.82rem;
+      color: #d1d5db;
+    }
+    .timer-display {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 6px 0 10px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #374151;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #f59e0b;
+      transition: width 0.3s linear;
+    }
+    .phrase-box {
+      text-align: left;
+      margin-bottom: 14px;
+    }
+    .phrase-label {
+      font-size: 0.78rem;
+      color: #9ca3af;
+      margin-bottom: 6px;
+    }
+    .phrase-target {
+      background: #181a20;
+      border: 1px dashed #4b5563;
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #f3f4f6;
+      margin-bottom: 8px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .phrase-box input[type="text"] {
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .friction-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .friction-actions button {
+      flex: 1;
+    }
+    .btn-cancel {
+      background: #2563eb;
+    }
+    .btn-confirm-danger {
+      background: #dc2626;
+    }
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>CicloFoco</h1>
+    <span class="saved-badge" id="saved-badge">Salvo ✓</span>
+  </div>
+
+  <div class="status-banner schedule-banner" id="schedule-banner">
+    <span id="schedule-banner-text"></span>
+  </div>
+
+  <div class="status-banner strict-banner" id="strict-banner">
+    <span>Modo Estrito ativo: bloqueio em andamento.</span>
+  </div>
+
+  <div class="row">
+    <input type="text" id="site-input" placeholder="ex: youtube.com/shorts ou tiktok.com" />
+    <button id="add-btn">Adicionar</button>
+  </div>
+  <div class="error-msg" id="error-msg"></div>
+
+  <div class="setting-line">
+    <label for="initial-min">Tempo livre inicial (min):</label>
+    <input type="number" id="initial-min" min="0" max="180" />
+  </div>
+
+  <div class="setting-line">
+    <label for="window-min">Janela de reabertura (min):</label>
+    <input type="number" id="window-min" min="1" max="120" />
+  </div>
+
+  <div class="setting-line">
+    <label for="snooze-min">Tempo de cada ciclo extra (min):</label>
+    <input type="number" id="snooze-min" min="1" max="60" />
+  </div>
+
+  <ul id="site-list"></ul>
+
+  <button type="button" class="toggle-adv" id="toggle-adv-btn">
+    <span>Opções Avançadas</span>
+    <span id="adv-arrow">▾</span>
+  </button>
+
+  <div class="advanced-panel hidden" id="advanced-panel">
+    <div class="setting-line">
+      <label for="schedule-enabled">Horário de funcionamento:</label>
+      <input type="checkbox" id="schedule-enabled" />
+    </div>
+
+    <div class="schedule-config disabled" id="schedule-config">
+      <div class="days-row" id="schedule-days">
+        <button type="button" class="day-btn" data-day="1" title="Segunda-feira">S</button>
+        <button type="button" class="day-btn" data-day="2" title="Terça-feira">T</button>
+        <button type="button" class="day-btn" data-day="3" title="Quarta-feira">Q</button>
+        <button type="button" class="day-btn" data-day="4" title="Quinta-feira">Q</button>
+        <button type="button" class="day-btn" data-day="5" title="Sexta-feira">S</button>
+        <button type="button" class="day-btn" data-day="6" title="Sábado">S</button>
+        <button type="button" class="day-btn" data-day="0" title="Domingo">D</button>
+      </div>
+      <div class="time-range">
+        <div class="time-field">
+          <label for="schedule-start">Das</label>
+          <input type="time" id="schedule-start" />
+        </div>
+        <div class="time-field">
+          <label for="schedule-end">às</label>
+          <input type="time" id="schedule-end" />
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <div class="setting-line">
+      <label for="strict-mode">Modo Estrito (fricção durante bloqueio):</label>
+      <input type="checkbox" id="strict-mode" />
+    </div>
+
+    <div class="setting-line">
+      <label for="strict-method">Tipo de fricção:</label>
+      <select id="strict-method">
+        <option value="countdown">Contagem (15s)</option>
+        <option value="phrase">Digitar frase</option>
+      </select>
+    </div>
+
+    <hr class="divider" />
+
+    <div class="setting-line">
+      <label for="max-snoozes">Quantidade de ciclos extras:</label>
+      <input type="number" id="max-snoozes" min="0" max="20" />
+    </div>
+
+    <div class="setting-line">
+      <label for="max-reopens">Acessos p/ bloquear na janela:</label>
+      <input type="number" id="max-reopens" min="2" max="20" />
+    </div>
+
+    <div class="setting-line">
+      <label for="cooldown-min">Resetar ciclos após (min):</label>
+      <input type="number" id="cooldown-min" min="1" max="1440" />
+    </div>
+
+    <div class="field-block">
+      <div class="field-header">
+        <label for="custom-title">Título do bloqueio:</label>
+        <button type="button" class="link-btn" id="restore-title-btn">Restaurar</button>
+      </div>
+      <input type="text" id="custom-title" placeholder="Ex: Hora de sair da internet" />
+    </div>
+
+    <div class="field-block">
+      <div class="field-header">
+        <label for="custom-message">Mensagem secundária:</label>
+        <button type="button" class="link-btn" id="restore-msg-btn">Restaurar</button>
+      </div>
+      <textarea id="custom-message" placeholder="Digite a mensagem abaixo do título..."></textarea>
+      <span class="hint">Use <strong>{site}</strong> e <strong>{minutos}</strong> para preencher automaticamente.</span>
+    </div>
+  </div>
+
+  <button class="secondary" id="reset-btn">Resetar contadores agora</button>
+
+  <!-- Modal do Modo Estrito -->
+  <div class="friction-modal hidden" id="friction-modal">
+    <div class="friction-card">
+      <h2>Modo Estrito</h2>
+      <p class="friction-action" id="friction-action-label"></p>
+
+      <div id="friction-countdown-box" class="hidden">
+        <div class="timer-display" id="friction-timer-text">15s</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="friction-progress-bar"></div>
+        </div>
+      </div>
+
+      <div id="friction-phrase-box" class="phrase-box hidden">
+        <div class="phrase-label">Digite a frase abaixo para liberar a ação:</div>
+        <div class="phrase-target" id="friction-phrase-target"></div>
+        <input type="text" id="friction-phrase-input" autocomplete="off" placeholder="Digite exatamente a frase..." />
+      </div>
+
+      <div class="friction-actions">
+        <button type="button" class="btn-cancel" id="friction-cancel-btn">Voltar ao foco</button>
+        <button type="button" class="btn-confirm-danger" id="friction-confirm-btn" disabled>Aguarde...</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
